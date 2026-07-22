@@ -33,7 +33,7 @@ class TurnCard extends StatelessWidget {
       constraints: const BoxConstraints(maxWidth: 420),
       child: Card(
         elevation: phase == ConversationPhase.speaking ? 2 : 1,
-        margin: const EdgeInsets.symmetric(horizontal: kSpaceXl),
+        margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
           side: BorderSide(color: colorScheme.outlineVariant),
@@ -56,6 +56,8 @@ class TurnCard extends StatelessWidget {
                 Text(
                   turn.transcript ?? 'Listening...',
                   style: theme.textTheme.displaySmall,
+                  maxLines: 4,
+                  overflow: TextOverflow.ellipsis,
                 ),
               const SizedBox(height: kSpaceLg),
               Divider(height: 1, color: colorScheme.outlineVariant),
@@ -74,6 +76,8 @@ class TurnCard extends StatelessWidget {
                 Text(
                   turn.translation ?? 'Translation pending...',
                   style: theme.textTheme.displaySmall,
+                  maxLines: 4,
+                  overflow: TextOverflow.ellipsis,
                 ),
               const SizedBox(height: kSpaceMd),
               ReplayButton(state: replayState, onTap: onReplay),

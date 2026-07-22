@@ -120,12 +120,15 @@ class _ConversationHalf extends StatelessWidget {
   Widget build(BuildContext context) {
     final Widget content = Container(
       color: paneBackground,
-      child: Padding(
-        padding: const EdgeInsets.all(kSpaceLg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          // Fixed header — never scrolled away.
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              kSpaceLg, kSpaceLg, kSpaceLg, 0,
+            ),
+            child: Row(
               children: <Widget>[
                 Expanded(
                   child: LanguageDropdown(
@@ -140,21 +143,23 @@ class _ConversationHalf extends StatelessWidget {
                 SettingsIconButton(onTap: onSettingsTap),
               ],
             ),
-            Expanded(
-              child: Center(
-                child: turnData == null
-                    ? _EmptyState(language: language, phase: phase)
-                    : TurnCard(
-                        turn: turnData!,
-                        phase: phase,
-                        onReplay: () {},
-                        onRetry: () {},
-                      ),
-              ),
+          ),
+          // Scrollable body — card/empty-state scroll freely inside.
+          Expanded(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(kSpaceLg),
+              child: turnData == null
+                  ? _EmptyState(language: language, phase: phase)
+                  : TurnCard(
+                      turn: turnData!,
+                      phase: phase,
+                      onReplay: () {},
+                      onRetry: () {},
+                    ),
             ),
-            PhaseProgressIndicator(phase: phase),
-          ],
-        ),
+          ),
+          PhaseProgressIndicator(phase: phase),
+        ],
       ),
     );
 
