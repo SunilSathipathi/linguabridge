@@ -18,9 +18,6 @@ void main() {
 
     await tester.pumpAndSettle();
 
-    expect(
-      find.text('Onboarding (W1-M0 Placeholder)'),
-      findsOneWidget,
-    );
+    expect(find.text('Language A'), findsOneWidget);
   });
 }
