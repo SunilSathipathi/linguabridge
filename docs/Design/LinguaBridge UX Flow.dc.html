@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Sans+Mono:wght@400;500&family=Noto+Sans+Telugu:wght@400;600&family=Noto+Sans+Tamil:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  a { color: #C9531F; }
+  a:hover { color: #E86A33; }
+</style>
+</helmet>
+<div style="background:#FBF3ED; color:#2A1B12; font-family:'Noto Sans',system-ui,sans-serif; -webkit-font-smoothing:antialiased; padding:64px 24px 120px; line-height:1.5;">
+<div style="max-width:1040px; margin:0 auto;">
+
+  <!-- ══ HEADER ══ -->
+  <header style="display:flex; align-items:flex-end; justify-content:space-between; gap:24px; flex-wrap:wrap; border-bottom:2px solid #E86A33; padding-bottom:28px; margin-bottom:8px;">
+    <div>
+      <div style="display:inline-flex; align-items:center; gap:10px; background:#FFE0CC; color:#7D310F; font-size:12px; font-weight:600; letter-spacing:.08em; text-transform:uppercase; padding:6px 12px; border-radius:999px; margin-bottom:18px;">
+        <span style="width:8px; height:8px; border-radius:50%; background:#E86A33; display:inline-block;"></span>
+        UX Flow &amp; Interaction Spec · v1.0
+      </div>
+      <h1 style="font-size:46px; line-height:1.05; font-weight:700; margin:0 0 10px; letter-spacing:-0.02em;">LinguaBridge</h1>
+      <p style="font-size:18px; color:#7A6154; margin:0; max-width:52ch;">Two people, two languages, one phone. This document defines every flow, state, and micro-interaction for v1.0 — folding in the six approved adjustments. Architecture and stories unchanged.</p>
+    </div>
+    <div style="text-align:right; font-size:13px; color:#9A8578; line-height:1.8; min-width:180px;">
+      <div><strong style="color:#2A1B12;">Platform</strong> · Flutter, Android</div>
+      <div><strong style="color:#2A1B12;">Framework</strong> · Material 3</div>
+      <div><strong style="color:#2A1B12;">Seed</strong> · #E86A33</div>
+      <div><strong style="color:#2A1B12;">Screens</strong> · 4</div>
+    </div>
+  </header>
+
+  <!-- adjustments strip -->
+  <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:1px; background:#EBD9CD; border:1px solid #EBD9CD; border-radius:16px; overflow:hidden; margin:40px 0 64px;">
+    <sc-for list="{{ adjustments }}" as="adj" hint-placeholder-count="6">
+      <div style="background:#FFFCFA; padding:16px 18px;">
+        <div style="font-size:11px; font-weight:700; color:#E86A33; margin-bottom:6px;">{{ adj.tag }}</div>
+        <div style="font-size:13px; color:#5A4739; line-height:1.35;">{{ adj.label }}</div>
+      </div>
+    </sc-for>
+  </div>
+
+  <!-- ══ 1 · SCREEN FLOW MAP ══ -->
+  <section style="margin-bottom:80px;">
+    <div style="display:flex; align-items:baseline; gap:14px; margin-bottom:8px;">
+      <span style="font-family:'Noto Sans Mono',monospace; font-size:14px; color:#E86A33; font-weight:500;">01</span>
+      <h2 style="font-size:28px; font-weight:700; margin:0; letter-spacing:-0.01em;">Screen flow map</h2>
+    </div>
+    <p style="font-size:16px; color:#7A6154; margin:0 0 32px; max-width:60ch;">Four screens. Returning users land in Conversation in under 3s; Settings is always one tap away and one tap back.</p>
+
+    <div style="display:flex; align-items:center; gap:0; flex-wrap:wrap; justify-content:center; background:#FFFCFA; border:1px solid #EBD9CD; border-radius:20px; padding:36px 24px;">
+      <!-- splash -->
+      <div style="text-align:center; min-width:120px;">
+        <div style="width:96px; height:96px; margin:0 auto 10px; border-radius:24px; background:#E86A33; display:flex; align-items:center; justify-content:center; box-shadow:0 8px 24px rgba(232,106,51,.28);">
+          <span style="color:#fff; font-weight:700; font-size:30px;">L</span>
+        </div>
+        <div style="font-weight:600; font-size:15px;">Splash</div>
+        <div style="font-size:12px; color:#9A8578;">&lt; 1s · route decision</div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; align-items:center; padding:0 8px; min-width:100px;">
+        <div style="font-size:11px; color:#9A8578; margin-bottom:4px;">first run</div>
+        <div style="font-size:22px; color:#E86A33;">→</div>
+        <div style="font-size:11px; color:#9A8578; margin-top:4px;">returning ↴</div>
+      </div>
+
+      <!-- onboarding -->
+      <div style="text-align:center; min-width:130px;">
+        <div style="width:96px; height:96px; margin:0 auto 10px; border-radius:24px; background:#FFF3EC; border:2px dashed #F79C63; display:flex; align-items:center; justify-content:center;">
+          <span style="color:#C9531F; font-size:26px;">①②③④</span>
+        </div>
+        <div style="font-weight:600; font-size:15px;">Onboarding</div>
+        <div style="font-size:12px; color:#9A8578;">first run only · 4 steps</div>
+      </div>
+
+      <div style="padding:0 12px; font-size:22px; color:#E86A33;">→</div>
+
+      <!-- conversation -->
+      <div style="text-align:center; min-width:130px;">
+        <div style="width:96px; height:96px; margin:0 auto 10px; border-radius:24px; background:#fff; border:2px solid #E86A33; display:flex; flex-direction:column; overflow:hidden;">
+          <div style="flex:1; background:#FFF3EC; display:flex; align-items:center; justify-content:center; transform:rotate(180deg); font-size:11px; color:#C9531F;">A ▲</div>
+          <div style="height:2px; background:#E86A33;"></div>
+          <div style="flex:1; display:flex; align-items:center; justify-content:center; font-size:11px; color:#C9531F;">B ▼</div>
+        </div>
+        <div style="font-weight:600; font-size:15px;">Conversation</div>
+        <div style="font-size:12px; color:#9A8578;">the app</div>
+      </div>
+
+      <div style="display:flex; flex-direction:column; align-items:center; padding:0 12px;">
+        <div style="font-size:22px; color:#E86A33;">⇄</div>
+        <div style="font-size:11px; color:#9A8578;">≤ 2 taps</div>
+      </div>
+
+      <!-- settings -->
+      <div style="text-align:center; min-width:120px;">
+        <div style="width:96px; height:96px; margin:0 auto 10px; border-radius:24px; background:#FFFCFA; border:1px solid #EBD9CD; display:flex; align-items:center; justify-content:center;">
+          <span style="font-size:34px; color:#7A6154;">⚙</span>
+        </div>
+        <div style="font-weight:600; font-size:15px;">Settings</div>
+        <div style="font-size:12px; color:#9A8578;">+ About</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ 2 · ONBOARDING ══ -->
+  <section style="margin-bottom:80px;">
+    <div style="display:flex; align-items:baseline; gap:14px; margin-bottom:8px;">
+      <span style="font-family:'Noto Sans Mono',monospace; font-size:14px; color:#E86A33; font-weight:500;">02</span>
+      <h2 style="font-size:28px; font-weight:700; margin:0; letter-spacing:-0.01em;">Onboarding — 4 guided steps</h2>
+    </div>
+    <p style="font-size:16px; color:#7A6154; margin:0 0 32px; max-width:64ch;">One action per full screen, big targets, no reading required. Back moves to the previous step; forward is implicit on selection (steps 1–2) or explicit button (steps 3–4).</p>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:18px;">
+      <sc-for list="{{ onboardingSteps }}" as="step" hint-placeholder-count="4">
+        <div style="background:#FFFCFA; border:1px solid #EBD9CD; border-radius:20px; overflow:hidden; display:flex; flex-direction:column;">
+          <div style="height:6px; background:#E86A33;"></div>
+          <div style="padding:20px 20px 22px; flex:1; display:flex; flex-direction:column;">
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:14px;">
+              <span style="width:26px; height:26px; border-radius:50%; background:#FFE0CC; color:#7D310F; font-weight:700; font-size:13px; display:flex; align-items:center; justify-content:center;">{{ step.n }}</span>
+              <span style="font-size:12px; color:#9A8578; font-weight:600; letter-spacing:.04em; text-transform:uppercase;">{{ step.kicker }}</span>
+            </div>
+            <div style="font-size:20px; font-weight:700; margin-bottom:8px; line-height:1.2;">{{ step.title }}</div>
+            <div style="font-size:14px; color:#7A6154; margin-bottom:18px; flex:1;">{{ step.body }}</div>
+            <div style="font-size:12px; color:#B58A6E; border-top:1px dashed #EBD9CD; padding-top:12px;"><strong style="color:#C9531F;">Advances:</strong> {{ step.advance }}</div>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+    <div style="margin-top:18px; background:#FFF3EC; border-left:3px solid #E86A33; border-radius:0 12px 12px 0; padding:14px 18px; font-size:14px; color:#5A4739;">
+      <strong style="color:#7D310F;">Mic permission (US-004):</strong> requested at step 3 after a one-line reason. Denied → inline state with a <em>“Enable in Settings”</em> filled-tonal button; re-checked on return from system settings. Never a dead-end.
+    </div>
+  </section>
+
+  <!-- ══ 3 · CONVERSATION ANATOMY ══ -->
+  <section style="margin-bottom:80px;">
+    <div style="display:flex; align-items:baseline; gap:14px; margin-bottom:8px;">
+      <span style="font-family:'Noto Sans Mono',monospace; font-size:14px; color:#E86A33; font-weight:500;">03</span>
+      <h2 style="font-size:28px; font-weight:700; margin:0; letter-spacing:-0.01em;">Conversation screen — anatomy</h2>
+    </div>
+    <p style="font-size:16px; color:#7A6154; margin:0 0 32px; max-width:64ch;">The split screen with the fixed A/B mapping, the settings entry point, and the first-launch empty state — all three adjustments defined here.</p>
+
+    <div style="display:grid; grid-template-columns:340px 1fr; gap:36px; align-items:start;">
+      <!-- phone mock -->
+      <div style="background:#2A1B12; border-radius:36px; padding:12px; box-shadow:0 20px 60px rgba(42,27,18,.25);">
+        <div style="background:#FBF3ED; border-radius:26px; overflow:hidden; height:600px; display:flex; flex-direction:column; position:relative;">
+
+          <!-- TOP = A, rotated -->
+          <div style="flex:1; background:#FFF9F5; display:flex; flex-direction:column; transform:rotate(180deg); position:relative;">
+            <div style="display:flex; align-items:center; justify-content:space-between; padding:14px 16px 0;">
+              <div style="display:flex; align-items:center; gap:6px; background:#fff; border:1px solid #E8DDD5; border-radius:14px; padding:8px 12px; font-size:13px; font-weight:600;">తెలుగు · Telugu <span style="color:#9A8578;">▾</span></div>
+              <div style="width:34px; height:34px; border-radius:50%; background:#fff; border:1px solid #E8DDD5; display:flex; align-items:center; justify-content:center; color:#7A6154;">⚙</div>
+            </div>
+            <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:12px;">
+              <div style="width:72px; height:72px; border-radius:50%; background:#E86A33; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 18px rgba(232,106,51,.35);">
+                <span style="color:#fff; font-size:30px;">🎤</span>
+              </div>
+              <div style="font-size:12px; color:#B58A6E; text-align:center;">నొక్కి మాట్లాడండి<br>Tap to speak</div>
+            </div>
+            <div style="position:absolute; bottom:10px; left:50%; transform:translateX(-50%); font-size:10px; color:#C9531F; font-weight:700; letter-spacing:.1em;">A · TOP</div>
+          </div>
+
+          <!-- swap divider -->
+          <div style="height:2px; background:#E8DDD5; position:relative;">
+            <div style="position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:40px; height:40px; border-radius:50%; background:#fff; border:1px solid #E8DDD5; display:flex; align-items:center; justify-content:center; color:#C9531F; font-size:18px; box-shadow:0 2px 8px rgba(0,0,0,.08);">⇅</div>
+          </div>
+
+          <!-- BOTTOM = B, upright -->
+          <div style="flex:1; background:#fff; display:flex; flex-direction:column; position:relative;">
+            <div style="position:absolute; bottom:10px; right:12px; font-size:10px; color:#C9531F; font-weight:700; letter-spacing:.1em;">B · BOTTOM</div>
+            <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:12px;">
+              <div style="width:72px; height:72px; border-radius:50%; background:#E86A33; display:flex; align-items:center; justify-content:center; box-shadow:0 6px 18px rgba(232,106,51,.35);">
+                <span style="color:#fff; font-size:30px;">🎤</span>
+              </div>
+              <div style="font-size:12px; color:#B58A6E; text-align:center;">Tap to speak</div>
+            </div>
+            <div style="display:flex; align-items:center; justify-content:flex-start; padding:0 16px 14px;">
+              <div style="display:flex; align-items:center; gap:6px; background:#FFF9F5; border:1px solid #E8DDD5; border-radius:14px; padding:8px 12px; font-size:13px; font-weight:600;">தமிழ் · Tamil <span style="color:#9A8578;">▾</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- decisions -->
+      <div style="display:flex; flex-direction:column; gap:18px;">
+        <sc-for list="{{ convDecisions }}" as="d" hint-placeholder-count="4">
+          <div style="background:#FFFCFA; border:1px solid #EBD9CD; border-radius:16px; padding:20px 22px;">
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+              <span style="font-size:18px;">{{ d.icon }}</span>
+              <h3 style="font-size:17px; font-weight:700; margin:0;">{{ d.title }}</h3>
+            </div>
+            <div style="font-size:14px; color:#5A4739; line-height:1.55;">{{ d.body }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ 4 · TURN CARD + CANCEL ══ -->
+  <section style="margin-bottom:80px;">
+    <div style="display:flex; align-items:baseline; gap:14px; margin-bottom:8px;">
+      <span style="font-family:'Noto Sans Mono',monospace; font-size:14px; color:#E86A33; font-weight:500;">04</span>
+      <h2 style="font-size:28px; font-weight:700; margin:0; letter-spacing:-0.01em;">Pipeline states &amp; the cancel affordance</h2>
+    </div>
+    <p style="font-size:16px; color:#7A6154; margin:0 0 32px; max-width:66ch;">The turn card renders the phase machine directly. A persistent <strong>Cancel</strong> control is present through recording, transcribing, translating and synthesizing — the approved addition.</p>
+
+    <!-- phase track -->
+    <div style="display:flex; gap:0; align-items:stretch; overflow-x:auto; padding-bottom:8px; margin-bottom:28px;">
+      <sc-for list="{{ phases }}" as="ph" hint-placeholder-count="6">
+        <div style="flex:1; min-width:150px; display:flex; flex-direction:column;">
+          <div style="display:flex; align-items:center;">
+            <div style="flex:1; height:3px; background:{{ ph.lineL }};"></div>
+            <div style="width:14px; height:14px; border-radius:50%; background:{{ ph.dot }}; border:2px solid #FBF3ED;"></div>
+            <div style="flex:1; height:3px; background:{{ ph.lineR }};"></div>
+          </div>
+          <div style="text-align:center; padding:12px 6px 0;">
+            <div style="font-size:13px; font-weight:700; color:#2A1B12;">{{ ph.name }}</div>
+            <div style="font-size:11px; color:#9A8578; margin-top:3px; line-height:1.3;">{{ ph.desc }}</div>
+            <sc-if value="{{ ph.cancel }}" hint-placeholder-val="{{ true }}">
+              <div style="display:inline-block; margin-top:8px; font-size:10px; font-weight:700; color:#C9531F; background:#FFE0CC; border-radius:999px; padding:2px 8px;">✕ CANCEL</div>
+            </sc-if>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:start;">
+      <!-- progressive card -->
+      <div style="background:#FFFCFA; border:1px solid #EBD9CD; border-radius:20px; padding:24px;">
+        <div style="font-size:12px; font-weight:700; color:#9A8578; letter-spacing:.06em; text-transform:uppercase; margin-bottom:16px;">Turn card · progressive reveal</div>
+        <div style="background:#fff; border:1px solid #E8DDD5; border-radius:16px; padding:20px; box-shadow:0 1px 3px rgba(42,27,18,.06);">
+          <div style="display:flex; align-items:center; gap:8px; font-size:13px; color:#9A8578; margin-bottom:6px;">🎤 <span>Telugu</span></div>
+          <div style="font-family:'Noto Sans Telugu','Noto Sans',sans-serif; font-size:26px; font-weight:600; color:#2A1B12; margin-bottom:14px;">నమస్కారం</div>
+          <div style="height:1px; background:#E8DDD5; margin:14px 0;"></div>
+          <div style="display:flex; align-items:center; gap:8px; font-size:13px; color:#C9531F; margin-bottom:6px;">→ <span>Tamil</span></div>
+          <div style="display:flex; align-items:flex-end; justify-content:space-between; gap:12px;">
+            <div style="font-family:'Noto Sans Tamil','Noto Sans',sans-serif; font-size:26px; font-weight:600; color:#2A1B12;">வணக்கம்</div>
+            <div style="display:flex; align-items:center; gap:6px; color:#C9531F; font-size:13px; font-weight:600; white-space:nowrap;">🔊 Replay</div>
+          </div>
+        </div>
+        <div style="font-size:12px; color:#9A8578; margin-top:14px; line-height:1.5;">Source line reveals after STT; target after translate. A skeleton shimmer holds each not-yet-arrived line — never a blank card behind a spinner <strong style="color:#C9531F;">[P8]</strong>.</div>
+      </div>
+
+      <!-- cancel + error -->
+      <div style="display:flex; flex-direction:column; gap:20px;">
+        <div style="background:#FFFCFA; border:1px solid #EBD9CD; border-radius:20px; padding:24px;">
+          <div style="font-size:12px; font-weight:700; color:#9A8578; letter-spacing:.06em; text-transform:uppercase; margin-bottom:14px;">Cancel affordance</div>
+          <ul style="margin:0; padding-left:18px; font-size:14px; color:#5A4739; line-height:1.7;">
+            <li>Recording: the mic <strong>is</strong> the stop. Cancel appears as a secondary <em>text button</em> below it.</li>
+            <li>Transcribing / translating / synthesizing: a pill <strong style="color:#C9531F;">✕ Cancel</strong> sits where the mic was — same footprint, so nothing jumps.</li>
+            <li>One tap → aborts recording + cancels the in-flight request (CancelToken). UI returns to <strong>idle</strong>; no partial turn saved (US-005).</li>
+            <li>Haptic: <em>medium</em> impact on cancel confirm.</li>
+          </ul>
+        </div>
+        <div style="background:#FEF2F0; border:1px solid #F3C9C0; border-radius:20px; padding:20px 24px;">
+          <div style="display:flex; align-items:center; gap:8px; font-size:12px; font-weight:700; color:#B3261E; letter-spacing:.06em; text-transform:uppercase; margin-bottom:12px;">⚠ Failure — inside the card</div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <sc-for list="{{ errorStates }}" as="e" hint-placeholder-count="3">
+              <div style="display:flex; align-items:center; gap:10px; background:#fff; border:1px solid #F3C9C0; border-radius:10px; padding:10px 12px;">
+                <span style="font-size:16px;">{{ e.icon }}</span>
+                <div style="flex:1;">
+                  <div style="font-size:14px; font-weight:600; color:#2A1B12;">{{ e.msg }}</div>
+                  <div style="font-size:11px; color:#9A8578;">{{ e.trigger }}</div>
+                </div>
+                <span style="font-size:11px; font-weight:700; color:#C9531F; background:#FFE0CC; border-radius:999px; padding:3px 9px;">↻ {{ e.action }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <div style="font-size:12px; color:#8A6a62; margin-top:12px;">One silent auto-retry runs before the user ever sees a failure. Retry re-runs the <strong>failed step only</strong>.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══ 5 · REPLAY WHILE RUNNING ══ -->
+  <section style="margin-bottom:80px;">
+    <div style="display:flex; align-items:baseline; gap:14px; margin-bottom:8px;">
+      <span style="font-family:'Noto Sans Mono',monospace; font-size:14px; color:#E86A33; font-weight:500;">05</span>
+      <h2 style="font-size:28px; font-weight:700; margin:0; letter-spacing:-0.01em;">Replay while another translation is running</h2>
+    </div>
+    <p style="font-size:16px; color:#7A6154; margin:0 0 28px; max-width:66ch;">Only one side records at a time, but a finished card's Replay stays useful. The rule: <strong>one audio stream at a time</strong> — replay and pipeline TTS never overlap.</p>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px;">
+      <sc-for list="{{ replayRules }}" as="r" hint-placeholder-count="4">
+        <div style="background:#FFFCFA; border:1px solid #EBD9CD; border-radius:16px; padding:20px; border-top:4px solid {{ r.accent }};">
+          <div style="font-size:12px; font-weight:700; color:#9A8578; letter-spacing:.04em; text-transform:uppercase; margin-bottom:10px;">{{ r.when }}</div>
+          <div style="font-size:15px; font-weight:700; margin-bottom:8px; color:#2A1B12;">{{ r.title }}</div>
+          <div style="font-size:14px; color:#5A4739; line-height:1.5;">{{ r.body }}</div>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <!-- ══ 6 · ACCESSIBILITY ══ -->
+  <section style="margin-bottom:80px;">
+    <div style="display:flex; align-items:baseline; gap:14px; margin-bottom:8px;">
+      <span style="font-family:'Noto Sans Mono',monospace; font-size:14px; color:#E86A33; font-weight:500;">06</span>
+      <h2 style="font-size:28px; font-weight:700; margin:0; letter-spacing:-0.01em;">Accessibility contract</h2>
+    </div>
+    <p style="font-size:16px; color:#7A6154; margin:0 0 32px; max-width:66ch;">Designed-in, not retrofitted. Three pillars: TalkBack semantics, non-color status, and large-font resilience.</p>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:20px;">
+      <sc-for list="{{ a11y }}" as="a" hint-placeholder-count="3">
+        <div style="background:#FFFCFA; border:1px solid #EBD9CD; border-radius:20px; padding:24px;">
+          <div style="width:44px; height:44px; border-radius:14px; background:#FFF3EC; display:flex; align-items:center; justify-content:center; font-size:22px; margin-bottom:16px;">{{ a.icon }}</div>
+          <h3 style="font-size:18px; font-weight:700; margin:0 0 12px;">{{ a.title }}</h3>
+          <ul style="margin:0; padding-left:18px; font-size:14px; color:#5A4739; line-height:1.65;">
+            <sc-for list="{{ a.items }}" as="it" hint-placeholder-count="3">
+              <li>{{ it }}</li>
+            </sc-for>
+          </ul>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+
+  <!-- ══ 7 · MICRO-INTERACTIONS ══ -->
+  <section>
+    <div style="display:flex; align-items:baseline; gap:14px; margin-bottom:8px;">
+      <span style="font-family:'Noto Sans Mono',monospace; font-size:14px; color:#E86A33; font-weight:500;">07</span>
+      <h2 style="font-size:28px; font-weight:700; margin:0; letter-spacing:-0.01em;">Micro-interaction catalog</h2>
+    </div>
+    <p style="font-size:16px; color:#7A6154; margin:0 0 28px; max-width:66ch;">Every interactive element, with its animation, duration, haptic, pressed and disabled states. All durations ≤ 300 ms except the mic amplitude ring <strong>[P7]</strong>.</p>
+
+    <div style="background:#FFFCFA; border:1px solid #EBD9CD; border-radius:20px; overflow:hidden;">
+      <div style="display:grid; grid-template-columns:1.3fr 1.6fr .7fr 1.1fr 1.4fr 1.2fr; gap:0; background:#7D310F; color:#FFE9DC; font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase;">
+        <div style="padding:12px 14px;">Element</div>
+        <div style="padding:12px 14px;">Animation</div>
+        <div style="padding:12px 14px;">Duration</div>
+        <div style="padding:12px 14px;">Haptic</div>
+        <div style="padding:12px 14px;">Pressed</div>
+        <div style="padding:12px 14px;">Disabled</div>
+      </div>
+      <sc-for list="{{ micro }}" as="m" hint-placeholder-count="9">
+        <div style="display:grid; grid-template-columns:1.3fr 1.6fr .7fr 1.1fr 1.4fr 1.2fr; gap:0; border-top:1px solid #EBD9CD; font-size:13px; color:#5A4739;">
+          <div style="padding:14px; font-weight:700; color:#2A1B12; background:#FFF9F5;">{{ m.el }}</div>
+          <div style="padding:14px;">{{ m.anim }}</div>
+          <div style="padding:14px; font-family:'Noto Sans Mono',monospace; color:#C9531F; font-weight:500;">{{ m.dur }}</div>
+          <div style="padding:14px;">{{ m.haptic }}</div>
+          <div style="padding:14px;">{{ m.pressed }}</div>
+          <div style="padding:14px;">{{ m.disabled }}</div>
+        </div>
+      </sc-for>
+    </div>
+    <div style="font-size:12px; color:#9A8578; margin-top:16px; line-height:1.6;">Reduce-motion (system): all animations collapse to instant cross-fades; the amplitude ring degrades to a static pulsing opacity. Haptics honor the system “touch feedback” toggle.</div>
+  </section>
+
+  <footer style="margin-top:72px; padding-top:28px; border-top:1px solid #EBD9CD; display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px; font-size:13px; color:#9A8578;">
+    <div>LinguaBridge · UX Flow &amp; Interaction Spec · traces to PRODUCT_PRINCIPLES, USER_STORIES &amp; DESIGN_SYSTEM</div>
+    <div>Awaiting approval → screen design</div>
+  </footer>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  renderVals() {
+    const O = '#C9531F', G = '#E8DDD5';
+    return {
+      adjustments: [
+        { tag: '01 · CANCEL', label: 'Cancel through transcribe → translate → synthesize' },
+        { tag: '02 · SETTINGS', label: 'Entry point defined on Conversation screen' },
+        { tag: '03 · EMPTY STATE', label: 'First-launch Conversation state defined' },
+        { tag: '04 · A/B MAP', label: 'Top = A, Bottom = B; swap trades languages only' },
+        { tag: '05 · A11Y', label: 'TalkBack, non-color status, large-font support' },
+        { tag: '06 · REPLAY', label: 'Behavior while another translation runs' },
+      ],
+      onboardingSteps: [
+        { n: 1, kicker: 'Choose', title: 'Language A', body: 'Full-screen searchable list, native script over English. This becomes the TOP (rotated) pane.', advance: 'auto on selection' },
+        { n: 2, kicker: 'Choose', title: 'Language B', body: 'Same picker. Cannot equal A — picking A’s language swaps the choice. Becomes the BOTTOM pane.', advance: 'auto on selection' },
+        { n: 3, kicker: 'Allow', title: 'Microphone', body: 'One-line reason, then the system prompt. Denied → inline “Enable in Settings”, never a dead-end.', advance: 'filled button after grant' },
+        { n: 4, kicker: 'Go', title: 'Start Talking', body: 'Confirmation screen with the chosen pair. Sets onboarding_complete = true.', advance: '“Start Talking” → Conversation' },
+      ],
+      convDecisions: [
+        { icon: '🧭', title: 'A / B mapping (fixed)', body: 'Top pane is always Language A (rotated 180°), bottom pane is always Language B. This mapping never changes — persisted as lang_a / lang_b.' },
+        { icon: '⇅', title: 'Swap = languages only', body: 'The center swap_vert control exchanges the two languages between panes. Panes keep their physical positions and rotation; only the content/labels trade. ≤300 ms animation.' },
+        { icon: '⚙', title: 'Settings entry point', body: 'A settings icon-button in the top-right corner of BOTH panes (each rotated with its pane), so either seated person reaches Settings in one tap — ≤2 taps to any setting [P1].' },
+        { icon: '○', title: 'First-launch empty state', body: 'Straight after onboarding: each half shows its language label, a full-size mic, and a bilingual “Tap to speak” prompt in that half’s language. No card until the first turn resolves.' },
+      ],
+      phases: [
+        { name: 'idle', desc: 'Last turn or prompt', dot: G, lineL: G, lineR: O, cancel: false },
+        { name: 'recording', desc: 'Live amplitude ring', dot: O, lineL: O, lineR: O, cancel: true },
+        { name: 'transcribing', desc: 'Source line shimmer', dot: O, lineL: O, lineR: O, cancel: true },
+        { name: 'translating', desc: 'Target line shimmer', dot: O, lineL: O, lineR: O, cancel: true },
+        { name: 'synthesizing', desc: 'Replay dimmed', dot: O, lineL: O, lineR: O, cancel: true },
+        { name: 'speaking', desc: 'Auto-play + pulse', dot: '#2E7D4F', lineL: O, lineR: G, cancel: false },
+      ],
+      errorStates: [
+        { icon: '📶', msg: 'You’re offline', trigger: 'pre-flight connectivity check', action: 'Retry' },
+        { icon: '⏱', msg: 'That took too long', trigger: 'timeout / 5xx server error', action: 'Retry' },
+        { icon: '🚦', msg: 'Please wait a moment', trigger: 'rate limit from Worker', action: 'Wait' },
+      ],
+      replayRules: [
+        { when: 'Same card', title: 'Always tappable', accent: '#2E7D4F', body: 'A resolved card’s 🔊 Replay is live even mid-pipeline elsewhere — it re-plays that card’s translation on demand [P6].' },
+        { when: 'During auto-play', title: 'Replay interrupts', accent: '#E86A33', body: 'Tapping Replay while a new turn’s TTS is auto-playing stops the current audio and plays the tapped one. One stream, no overlap.' },
+        { when: 'While recording', title: 'Replay pauses capture? No', accent: '#E86A33', body: 'Recording owns the audio session; Replay is disabled (38% opacity) on both cards while any mic is active, to protect STT input.' },
+        { when: 'Both halves', title: 'Latest per speaker', accent: '#C9531F', body: 'Each half keeps its own latest card with an independent Replay. Neither blocks the other’s reading.' },
+      ],
+      a11y: [
+        { icon: '🗣', title: 'TalkBack semantics', items: [
+          'Mic button labelled by state: “Microphone, Telugu, double-tap to record” → “Recording, double-tap to stop”.',
+          'Turn card exposed as one node: “You said Namaskaram in Telugu. Translation, Tamil: Vanakkam.”',
+          'Phase changes announced via live region: “Translating…”, “Translation ready”.',
+          'Rotated top pane keeps logical reading order; rotation is visual only, semantics stay upright.',
+        ]},
+        { icon: '🎨', title: 'Non-color status', items: [
+          'Recording = ring motion + “stop” glyph + label, not just orange fill.',
+          'Failure = ⚠ icon + text + errorContainer strip, never color alone.',
+          'Speaking = audio pulse + 🔊 active state + elevation, paired cues.',
+          'All status pairs verified for color-blind users.',
+        ]},
+        { icon: '🔡', title: 'Large-font support', items: [
+          'Layout tested at system font scale 1.0–2.0×; turn card grows, never truncates.',
+          'Two-line Indic strings at displaySmall fit without clipping at 1.3×.',
+          'Tap targets stay ≥ 56 dp (mic 88 dp) at every scale.',
+          'Text uses scalable sp units; no fixed-height text containers.',
+        ]},
+      ],
+      micro: [
+        { el: 'Mic (idle→rec)', anim: 'Glyph mic→stop cross-fade + ring expands', dur: '150 ms', haptic: 'Medium impact', pressed: 'Scale 0.96 + 8% overlay', disabled: '38% opacity, no ring/ripple (other half active)' },
+        { el: 'Amplitude ring', anim: 'Radius tracks live input level', dur: 'continuous', haptic: '—', pressed: '—', disabled: 'Hidden' },
+        { el: 'Cancel pill', anim: 'Fade-in where mic sat', dur: '150 ms', haptic: 'Medium on confirm', pressed: 'Scale 0.96 + tint', disabled: 'n/a (only shown when cancelable)' },
+        { el: 'Replay 🔊', anim: 'Icon pulse on play start', dur: '100 ms', haptic: 'Light tick', pressed: '8% overlay', disabled: '38% while any mic active' },
+        { el: 'Language trigger', anim: 'Label swap + sheet slides up', dur: '250 ms', haptic: 'Light on open', pressed: 'Level→1 tonal, 8% overlay', disabled: 'n/a' },
+        { el: 'Swap ⇅', anim: 'Icon 180° rotate, labels cross-fade', dur: '300 ms', haptic: 'Medium impact', pressed: 'Scale 0.92', disabled: 'n/a' },
+        { el: 'Sheet row select', anim: 'Check fades in, sheet closes', dur: '200 ms', haptic: 'Selection tick', pressed: '8% overlay ripple', disabled: 'n/a' },
+        { el: 'Card reveal', anim: 'Line fades + rises 4 dp per step', dur: '200 ms', haptic: '—', pressed: '—', disabled: '—' },
+        { el: 'Settings ⚙', anim: 'Push route, shared fade', dur: '250 ms', haptic: 'Light tick', pressed: '8% overlay', disabled: 'n/a' },
+        { el: 'Filled button', anim: 'Ripple from touch point', dur: '100 ms', haptic: 'Light on tap', pressed: 'Level→1, 8% overlay', disabled: '38% opacity, no elevation' },
+        { el: 'Retry ↻', anim: 'Refresh glyph 360° spin once', dur: '300 ms', haptic: 'Medium impact', pressed: 'Scale 0.96', disabled: 'Hidden until failure' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>
