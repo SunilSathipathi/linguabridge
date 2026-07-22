@@ -1,0 +1,25 @@
+# Global OS/editor files
+.DS_Store
+Thumbs.db
+
+# VS Code / IntelliJ
+.idea/
+.vscode/
+
+# Flutter/Dart generated artifacts (app module)
+app/.dart_tool/
+app/.flutter-plugins
+app/.flutter-plugins-dependencies
+app/.metadata
+app/build/
+app/.packages
+app/pubspec_overrides.yaml
+
+# Android local machine config
+app/android/local.properties
+app/android/key.properties
+
+# Worker/node artifacts (future milestones)
+worker/node_modules/
+worker/dist/
+worker/.wrangler/
