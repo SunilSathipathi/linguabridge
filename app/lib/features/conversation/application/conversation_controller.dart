@@ -6,6 +6,8 @@ import 'package:linguabridge/core/network/app_error.dart';
 import 'package:linguabridge/features/conversation/application/conversation_phase.dart';
 import 'package:linguabridge/features/conversation/application/conversation_state.dart';
 import 'package:linguabridge/features/conversation/data/translation_repository.dart';
+import 'package:linguabridge/services/audio/audio_player_service.dart';
+import 'package:linguabridge/services/audio/audio_recorder_service.dart';
 import 'package:linguabridge/services/languages/language_registry.dart';
 
 final conversationControllerProvider =
@@ -14,16 +16,25 @@ final conversationControllerProvider =
     );
 
 class ConversationController extends Notifier<ConversationState> {
-  Timer? _amplitudeTimer;
+  static const Duration _recordingAutoStopDuration = Duration(seconds: 30);
+
+  Timer? _autoStopTimer;
+  StreamSubscription<double>? _amplitudeSubscription;
+  String? _recordedAudioPath;
   int _runId = 0;
 
   TranslationRepository get _repository =>
       ref.read(translationRepositoryProvider);
+  AudioPlayerService get _player => ref.read(audioPlayerServiceProvider);
+  AudioRecorderService get _recorder => ref.read(audioRecorderServiceProvider);
 
   @override
   ConversationState build() {
     ref.onDispose(() {
-      _amplitudeTimer?.cancel();
+      _autoStopTimer?.cancel();
+      _amplitudeSubscription?.cancel();
+      unawaited(_player.dispose());
+      unawaited(_deleteRecordedAudioFile());
     });
 
     final List<Language> languages = ref
@@ -55,7 +66,7 @@ class ConversationController extends Notifier<ConversationState> {
         await _handleMicTapped(event.speaker);
         return;
       case CancelTapped():
-        _handleCancelTapped();
+        await _handleCancelTapped();
         return;
       case ReplayTapped():
         await _handleReplayTapped();
@@ -76,7 +87,7 @@ class ConversationController extends Notifier<ConversationState> {
         _handlePermissionRevoked();
         return;
       case PermissionGranted():
-        _handlePermissionGranted();
+        await _handlePermissionGranted();
         return;
       case ConnectivityCheckFailed():
         _handleConnectivityCheckFailed();
@@ -101,11 +112,11 @@ class ConversationController extends Notifier<ConversationState> {
       case ConversationPhase.speaking:
       case ConversationPhase.failure:
       case ConversationPhase.offline:
-        _startRecording(tappedSpeaker);
+        await _startRecording(tappedSpeaker);
     }
   }
 
-  void _handleCancelTapped() {
+  Future<void> _handleCancelTapped() async {
     final bool isCancelable =
         state.phase == ConversationPhase.recording ||
         state.phase == ConversationPhase.transcribing ||
@@ -114,6 +125,12 @@ class ConversationController extends Notifier<ConversationState> {
 
     if (!isCancelable) {
       return;
+    }
+
+    if (state.phase == ConversationPhase.recording) {
+      await _cancelRecordingSafely();
+    } else {
+      await _deleteRecordedAudioFile();
     }
 
     _cancelInFlightWork();
@@ -144,7 +161,11 @@ class ConversationController extends Notifier<ConversationState> {
       clearActiveSpeaker: true,
     );
 
-    await _repository.simulateSpeakingPlayback();
+    try {
+      await _player.play(turn.audioId!);
+    } catch (_) {
+      // Playback failure should settle back to idle with replay available.
+    }
     if (!_isActiveRun(runId)) {
       return;
     }
@@ -177,13 +198,26 @@ class ConversationController extends Notifier<ConversationState> {
     final int runId = ++_runId;
     switch (failedStep) {
       case FailedStep.transcribing:
-        await _runTranscribing(runId, pendingTurn, allowAutoRetry: true);
+        final String? audioFilePath = _recordedAudioPath;
+        if (audioFilePath == null || audioFilePath.isEmpty) {
+          _toFailure(
+            FailedStep.transcribing,
+            pendingTurn,
+            const Unknown('Missing recorded audio for retry'),
+          );
+          return;
+        }
+        await _runTranscribing(
+          runId,
+          pendingTurn,
+          audioFilePath: audioFilePath,
+        );
         return;
       case FailedStep.translating:
-        await _runTranslating(runId, pendingTurn, allowAutoRetry: true);
+        await _runTranslating(runId, pendingTurn);
         return;
       case FailedStep.synthesizing:
-        await _runSynthesizing(runId, pendingTurn, allowAutoRetry: true);
+        await _runSynthesizing(runId, pendingTurn);
         return;
     }
   }
@@ -237,13 +271,28 @@ class ConversationController extends Notifier<ConversationState> {
     );
   }
 
-  void _handlePermissionGranted() {
+  Future<void> _handlePermissionGranted() async {
     if (state.phase != ConversationPhase.permissionDenied) {
       return;
     }
 
+    final MicrophonePermissionState permission = await _recorder
+        .requestPermission();
+    if (permission == MicrophonePermissionState.granted) {
+      state = state.copyWith(
+        phase: ConversationPhase.idle,
+        clearError: true,
+        clearFailedStep: true,
+      );
+      return;
+    }
+
+    if (permission == MicrophonePermissionState.permanentlyDenied) {
+      await _recorder.openPermissionSettings();
+    }
+
     state = state.copyWith(
-      phase: ConversationPhase.idle,
+      phase: ConversationPhase.permissionDenied,
       clearError: true,
       clearFailedStep: true,
     );
@@ -261,8 +310,23 @@ class ConversationController extends Notifier<ConversationState> {
     );
   }
 
-  void _startRecording(Speaker speaker) {
+  Future<void> _startRecording(Speaker speaker) async {
     _cancelInFlightWork();
+    await _deleteRecordedAudioFile();
+
+    final MicrophonePermissionState permission = await _recorder
+        .currentPermission();
+    if (permission != MicrophonePermissionState.granted) {
+      final MicrophonePermissionState requested = await _recorder
+          .requestPermission();
+      if (requested != MicrophonePermissionState.granted) {
+        if (requested == MicrophonePermissionState.permanentlyDenied) {
+          await _recorder.openPermissionSettings();
+        }
+        _handlePermissionRevoked();
+        return;
+      }
+    }
 
     state = state.copyWith(
       phase: ConversationPhase.recording,
@@ -273,18 +337,25 @@ class ConversationController extends Notifier<ConversationState> {
       amplitude: 0,
     );
 
-    int tick = 0;
-    _amplitudeTimer = Timer.periodic(const Duration(milliseconds: 120), (
-      Timer timer,
+    try {
+      await _recorder.start();
+    } catch (_) {
+      _handlePermissionRevoked();
+      return;
+    }
+
+    _autoStopTimer = Timer(_recordingAutoStopDuration, () {
+      unawaited(onEvent(const AutoStopReached()));
+    });
+
+    _amplitudeSubscription = _recorder.amplitudeStream.listen((
+      double amplitude,
     ) {
       if (state.phase != ConversationPhase.recording) {
-        timer.cancel();
         return;
       }
 
-      tick = (tick + 1) % 10;
-      final double normalized = (tick + 1) / 10;
-      state = state.copyWith(amplitude: normalized);
+      state = state.copyWith(amplitude: amplitude);
     });
   }
 
@@ -294,18 +365,27 @@ class ConversationController extends Notifier<ConversationState> {
       return;
     }
 
-    _amplitudeTimer?.cancel();
-    _amplitudeTimer = null;
+    final String? audioFilePath = await _stopRecordingSafely();
+    if (audioFilePath == null || audioFilePath.isEmpty) {
+      _toFailure(
+        FailedStep.transcribing,
+        _buildPendingTurnForSpeaker(speaker),
+        const Unknown('No recorded audio available'),
+      );
+      return;
+    }
+
+    _recordedAudioPath = audioFilePath;
 
     final ConversationTurn pendingTurn = _buildPendingTurnForSpeaker(speaker);
     final int runId = ++_runId;
-    await _runTranscribing(runId, pendingTurn, allowAutoRetry: true);
+    await _runTranscribing(runId, pendingTurn, audioFilePath: audioFilePath);
   }
 
   Future<void> _runTranscribing(
     int runId,
     ConversationTurn turn, {
-    required bool allowAutoRetry,
+    required String audioFilePath,
   }) async {
     state = state.copyWith(
       phase: ConversationPhase.transcribing,
@@ -318,21 +398,20 @@ class ConversationController extends Notifier<ConversationState> {
     try {
       final String transcript = await _repository.transcribe(
         sourceLanguageCode: turn.sourceLanguage.code,
+        audioFilePath: audioFilePath,
       );
       if (!_isActiveRun(runId)) {
         return;
       }
 
+      await _deleteRecordedAudioFile();
+
       final ConversationTurn updatedTurn = turn.copyWith(
         transcript: transcript,
       );
-      await _runTranslating(runId, updatedTurn, allowAutoRetry: true);
+      await _runTranslating(runId, updatedTurn);
     } on PipelineFailure catch (error) {
       if (!_isActiveRun(runId)) {
-        return;
-      }
-      if (allowAutoRetry && error.transient) {
-        await _runTranscribing(runId, turn, allowAutoRetry: false);
         return;
       }
       _toFailure(FailedStep.transcribing, turn, error.error);
@@ -344,11 +423,7 @@ class ConversationController extends Notifier<ConversationState> {
     }
   }
 
-  Future<void> _runTranslating(
-    int runId,
-    ConversationTurn turn, {
-    required bool allowAutoRetry,
-  }) async {
+  Future<void> _runTranslating(int runId, ConversationTurn turn) async {
     state = state.copyWith(
       phase: ConversationPhase.translating,
       pendingTurn: turn,
@@ -369,13 +444,9 @@ class ConversationController extends Notifier<ConversationState> {
       final ConversationTurn updatedTurn = turn.copyWith(
         translation: translation,
       );
-      await _runSynthesizing(runId, updatedTurn, allowAutoRetry: true);
+      await _runSynthesizing(runId, updatedTurn);
     } on PipelineFailure catch (error) {
       if (!_isActiveRun(runId)) {
-        return;
-      }
-      if (allowAutoRetry && error.transient) {
-        await _runTranslating(runId, turn, allowAutoRetry: false);
         return;
       }
       _toFailure(FailedStep.translating, turn, error.error);
@@ -387,11 +458,7 @@ class ConversationController extends Notifier<ConversationState> {
     }
   }
 
-  Future<void> _runSynthesizing(
-    int runId,
-    ConversationTurn turn, {
-    required bool allowAutoRetry,
-  }) async {
+  Future<void> _runSynthesizing(int runId, ConversationTurn turn) async {
     state = state.copyWith(
       phase: ConversationPhase.synthesizing,
       pendingTurn: turn,
@@ -422,7 +489,11 @@ class ConversationController extends Notifier<ConversationState> {
         clearFailedStep: true,
       );
 
-      await _repository.simulateSpeakingPlayback();
+      try {
+        await _player.play(audioId);
+      } catch (_) {
+        // Playback failure should not drop the resolved turn.
+      }
       if (!_isActiveRun(runId)) {
         return;
       }
@@ -437,10 +508,6 @@ class ConversationController extends Notifier<ConversationState> {
       );
     } on PipelineFailure catch (error) {
       if (!_isActiveRun(runId)) {
-        return;
-      }
-      if (allowAutoRetry && error.transient) {
-        await _runSynthesizing(runId, turn, allowAutoRetry: false);
         return;
       }
       _toFailure(FailedStep.synthesizing, turn, error.error);
@@ -478,9 +545,55 @@ class ConversationController extends Notifier<ConversationState> {
   }
 
   void _cancelInFlightWork() {
-    _amplitudeTimer?.cancel();
-    _amplitudeTimer = null;
+    _autoStopTimer?.cancel();
+    _autoStopTimer = null;
+    unawaited(_amplitudeSubscription?.cancel());
+    _amplitudeSubscription = null;
+    unawaited(_player.stop());
     _runId++;
+  }
+
+  Future<void> _cancelRecordingSafely() async {
+    _autoStopTimer?.cancel();
+    _autoStopTimer = null;
+    await _amplitudeSubscription?.cancel();
+    _amplitudeSubscription = null;
+
+    try {
+      await _recorder.cancel();
+    } catch (_) {
+      // Ignore recorder shutdown errors during cancel.
+    }
+
+    await _deleteRecordedAudioFile();
+  }
+
+  Future<String?> _stopRecordingSafely() async {
+    _autoStopTimer?.cancel();
+    _autoStopTimer = null;
+    await _amplitudeSubscription?.cancel();
+    _amplitudeSubscription = null;
+
+    try {
+      return await _recorder.stop();
+    } catch (_) {
+      // Ignore recorder shutdown errors during stop.
+      return null;
+    }
+  }
+
+  Future<void> _deleteRecordedAudioFile() async {
+    final String? path = _recordedAudioPath;
+    if (path == null || path.isEmpty) {
+      return;
+    }
+
+    _recordedAudioPath = null;
+    try {
+      await _recorder.delete(path);
+    } catch (_) {
+      // Best effort cleanup for temp audio files.
+    }
   }
 
   bool _isActiveRun(int runId) => runId == _runId;
