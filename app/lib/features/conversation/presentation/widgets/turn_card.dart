@@ -26,7 +26,8 @@ class TurnCard extends StatelessWidget {
     final ColorScheme colorScheme = theme.colorScheme;
     final bool showSourceShimmer = phase == ConversationPhase.transcribing;
     final bool showTargetShimmer = phase == ConversationPhase.translating;
-    final bool showError = turn.error != null || phase == ConversationPhase.failure;
+    final bool showError =
+        turn.error != null || phase == ConversationPhase.failure;
     final ReplayState replayState = _replayStateFromPhase(phase);
 
     return ConstrainedBox(
@@ -69,7 +70,10 @@ class TurnCard extends StatelessWidget {
               ),
               const SizedBox(height: 6),
               if (showError)
-                ErrorStrip(error: turn.error ?? const Timeout(), onRetry: onRetry)
+                ErrorStrip(
+                  error: turn.error ?? const Timeout(),
+                  onRetry: onRetry,
+                )
               else if (showTargetShimmer)
                 const _ShimmerLine(widthFactor: 0.66)
               else
@@ -95,6 +99,10 @@ class TurnCard extends StatelessWidget {
     }
     if (current == ConversationPhase.synthesizing) {
       return ReplayState.dim;
+    }
+    if (current == ConversationPhase.failure ||
+        current == ConversationPhase.offline) {
+      return ReplayState.off;
     }
     if (current == ConversationPhase.speaking) {
       return ReplayState.playing;

@@ -16,8 +16,9 @@ class PhaseProgressIndicator extends StatelessWidget {
       ConversationPhase.translating => 'Translating',
       ConversationPhase.synthesizing => 'Generating audio',
       ConversationPhase.speaking => 'Translation ready',
-      ConversationPhase.permissionDenied => 'Microphone access denied',
       ConversationPhase.failure => 'Error',
+      ConversationPhase.offline => 'You are offline',
+      ConversationPhase.permissionDenied => 'Microphone access denied',
     };
 
     if (announcement.isEmpty) {
@@ -26,7 +27,11 @@ class PhaseProgressIndicator extends StatelessWidget {
 
     return ExcludeSemantics(
       excluding: false,
-      child: Semantics(liveRegion: true, label: announcement, child: const SizedBox.shrink()),
+      child: Semantics(
+        liveRegion: true,
+        label: announcement,
+        child: const SizedBox.shrink(),
+      ),
     );
   }
 }

@@ -1,15 +1,6 @@
 import 'package:linguabridge/core/network/app_error.dart';
 
-enum ConversationPhase {
-  idle,
-  recording,
-  transcribing,
-  translating,
-  synthesizing,
-  speaking,
-  permissionDenied,
-  failure,
-}
+export 'package:linguabridge/features/conversation/application/conversation_phase.dart';
 
 enum ReplayState { off, dim, active, playing }
 
